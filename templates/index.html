@@ -1,0 +1,428 @@
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IntelliChat</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fb;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .chat-container {
+            width: 95%;
+            max-width: 760px;
+            height: 90vh;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .header {
+            background: #1f2937;
+            color: white;
+            padding: 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .logo {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            background: white;
+            color: #1f2937;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 22px;
+        }
+
+        .brand h1 {
+            margin: 0;
+            font-size: 22px;
+        }
+
+        .brand p {
+            margin: 4px 0 0;
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .clear-btn {
+            border: none;
+            background: white;
+            color: #1f2937;
+            padding: 9px 13px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .clear-btn:hover {
+            opacity: 0.85;
+        }
+
+        #chat {
+            flex: 1;
+            padding: 25px;
+            overflow-y: auto;
+        }
+
+        .welcome {
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .welcome-icon {
+            font-size: 55px;
+            margin-bottom: 10px;
+        }
+
+        .welcome h2 {
+            color: #1f2937;
+            margin: 5px;
+        }
+
+        .message {
+            display: flex;
+            margin: 14px 0;
+        }
+
+        .user {
+            justify-content: flex-end;
+        }
+
+        .bot {
+            justify-content: flex-start;
+        }
+
+        .bubble {
+            max-width: 75%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            line-height: 1.5;
+            word-wrap: break-word;
+        }
+
+        .user .bubble {
+            background: #1f2937;
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .bot .bubble {
+            background: #eef1f5;
+            color: #1f2937;
+            border-bottom-left-radius: 4px;
+        }
+
+        .typing {
+            color: #6b7280;
+            font-size: 14px;
+            font-style: italic;
+            margin: 10px 0;
+        }
+
+        .input-area {
+            padding: 15px;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 10px;
+            background: white;
+        }
+
+        #message {
+            flex: 1;
+            padding: 13px 15px;
+            border: 1px solid #d1d5db;
+            border-radius: 12px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        #message:focus {
+            border-color: #6b7280;
+        }
+
+        #sendBtn {
+            border: none;
+            background: #1f2937;
+            color: white;
+            padding: 0 22px;
+            border-radius: 12px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        #sendBtn:hover {
+            opacity: 0.9;
+        }
+
+        #sendBtn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                align-items: stretch;
+            }
+
+            .chat-container {
+                width: 100%;
+                height: 100vh;
+                border-radius: 0;
+            }
+
+            .bubble {
+                max-width: 85%;
+            }
+
+            .brand h1 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="chat-container">
+
+    <div class="header">
+
+        <div class="brand">
+
+            <div class="logo">🤖</div>
+
+            <div>
+                <h1>IntelliChat</h1>
+                <p>Intelligent Conversational Assistant</p>
+            </div>
+
+        </div>
+
+        <button class="clear-btn" onclick="clearChat()">
+            Clear
+        </button>
+
+    </div>
+
+
+    <div id="chat">
+
+        <div class="welcome" id="welcome">
+
+            <div class="welcome-icon">🤖</div>
+
+            <h2>Welcome to IntelliChat</h2>
+
+            <p>Ask a question and start a conversation.</p>
+
+        </div>
+
+    </div>
+
+
+    <div class="input-area">
+
+        <input
+            type="text"
+            id="message"
+            placeholder="Type your message..."
+            autocomplete="off"
+        >
+
+        <button id="sendBtn" onclick="sendMessage()">
+            Send
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    const input = document.getElementById("message");
+    const chat = document.getElementById("chat");
+    const sendBtn = document.getElementById("sendBtn");
+
+
+    input.addEventListener("keydown", function(event) {
+
+        if (event.key === "Enter") {
+            sendMessage();
+        }
+
+    });
+
+
+    async function sendMessage() {
+
+        const message = input.value.trim();
+
+        if (!message) {
+            return;
+        }
+
+
+        const welcome = document.getElementById("welcome");
+
+        if (welcome) {
+            welcome.remove();
+        }
+
+
+        addMessage(message, "user");
+
+        input.value = "";
+        sendBtn.disabled = true;
+
+
+        const typing = document.createElement("div");
+
+        typing.className = "typing";
+        typing.id = "typing";
+        typing.textContent = "IntelliChat is thinking...";
+
+        chat.appendChild(typing);
+
+        chat.scrollTop = chat.scrollHeight;
+
+
+        try {
+
+            const response = await fetch("/chat", {
+
+                method: "POST",
+
+                headers: {
+                    "Content-Type": "application/json"
+                },
+
+                body: JSON.stringify({
+                    message: message
+                })
+
+            });
+
+
+            const data = await response.json();
+
+
+            const typingElement = document.getElementById("typing");
+
+            if (typingElement) {
+                typingElement.remove();
+            }
+
+
+            if (data.reply) {
+
+                addMessage(data.reply, "bot");
+
+            } else {
+
+                addMessage(
+                    "Sorry, something went wrong.",
+                    "bot"
+                );
+
+            }
+
+
+        } catch (error) {
+
+            const typingElement = document.getElementById("typing");
+
+            if (typingElement) {
+                typingElement.remove();
+            }
+
+            addMessage(
+                "Unable to connect to the chatbot server.",
+                "bot"
+            );
+
+        }
+
+
+        sendBtn.disabled = false;
+        input.focus();
+
+    }
+
+
+    function addMessage(text, type) {
+
+        const messageDiv = document.createElement("div");
+
+        messageDiv.className = "message " + type;
+
+
+        const bubble = document.createElement("div");
+
+        bubble.className = "bubble";
+        bubble.textContent = text;
+
+
+        messageDiv.appendChild(bubble);
+
+        chat.appendChild(messageDiv);
+
+        chat.scrollTop = chat.scrollHeight;
+
+    }
+
+
+    function clearChat() {
+
+        chat.innerHTML = `
+
+            <div class="welcome" id="welcome">
+
+                <div class="welcome-icon">🤖</div>
+
+                <h2>Welcome to IntelliChat</h2>
+
+                <p>Ask a question and start a conversation.</p>
+
+            </div>
+
+        `;
+
+    }
+
+</script>
+
+</body>
+</html>
+```
